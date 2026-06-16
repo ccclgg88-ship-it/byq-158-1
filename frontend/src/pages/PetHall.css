@@ -5,6 +5,17 @@
   margin-bottom: 32px;
 }
 
+.hall-login-hint {
+  color: #FF6B9D;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.hall-login-hint:hover {
+  color: #FF4081;
+}
+
 .breeds-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

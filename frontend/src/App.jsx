@@ -33,16 +33,8 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login onLogin={() => handleAuthChange(true)} />} />
           <Route path="/register" element={<Register onRegister={() => handleAuthChange(true)} />} />
-          <Route path="/" element={
-            <PrivateRoute>
-              <PetHall />
-            </PrivateRoute>
-          } />
-          <Route path="/hall" element={
-            <PrivateRoute>
-              <PetHall />
-            </PrivateRoute>
-          } />
+          <Route path="/" element={<PetHall />} />
+          <Route path="/hall" element={<PetHall />} />
           <Route path="/my-pets" element={
             <PrivateRoute>
               <MyPets />

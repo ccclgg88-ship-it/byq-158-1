@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import dayjs from 'dayjs';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer
+} from 'recharts';
 import { petAPI, interactionAPI } from '../api';
 import { useToast } from '../components/Toast.jsx';
 import './PetDetail.css';
@@ -182,6 +191,25 @@ const PetDetail = () => {
     return emojis[breedType] || '🐾';
   };
 
+  const getInteractionTypeInfo = (type) => {
+    const types = {
+      adopt: { label: '领养', icon: '🎉', color: '#9C27B0' },
+      feed: { label: '喂食', icon: '🍖', color: '#FF9800' },
+      pet: { label: '抚摸', icon: '🤚', color: '#4CAF50' },
+      rename: { label: '改名', icon: '✏️', color: '#2196F3' },
+      levelup: { label: '升级', icon: '⬆️', color: '#E91E63' }
+    };
+    return types[type] || { label: type, icon: '📌', color: '#999' };
+  };
+
+  const buildMoodChartData = () => {
+    return moodHistory.map(log => ({
+      time: dayjs(log.created_at).format('MM/DD HH:mm'),
+      moodChange: log.moodChange,
+      type: log.interactionType
+    }));
+  };
+
   if (loading) {
     return (
       <div className="container">
@@ -308,6 +336,58 @@ const PetDetail = () => {
               <span className="info-value">{pet.lastPettedAt ? dayjs(pet.lastPettedAt).format('YYYY-MM-DD HH:mm') : '暂无'}</span>
             </div>
           </div>
+        </div>
+
+        <div className="detail-mood-section">
+          <h3 className="section-title">😊 心情历史（近7日）</h3>
+          {moodHistory.length === 0 ? (
+            <div className="mood-empty">暂无互动记录</div>
+          ) : (
+            <>
+              <div className="mood-chart-container">
+                <ResponsiveContainer width="100%" height={220}>
+                  <LineChart data={buildMoodChartData()}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" />
+                    <XAxis dataKey="time" tick={{ fontSize: 11, fill: '#999' }} />
+                    <YAxis tick={{ fontSize: 11, fill: '#999' }} domain={[-30, 30]} />
+                    <Tooltip
+                      contentStyle={{
+                        background: 'white',
+                        border: 'none',
+                        borderRadius: '12px',
+                        boxShadow: '0 4px 20px rgba(0,0,0,0.1)'
+                      }}
+                      formatter={(value) => [`${value > 0 ? '+' : ''}${value}`, '心情变化']}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="moodChange"
+                      stroke="#FF6B9D"
+                      strokeWidth={2}
+                      dot={{ fill: '#FF6B9D', strokeWidth: 2, r: 3 }}
+                      activeDot={{ r: 5, fill: '#FF6B9D' }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mood-timeline">
+                {moodHistory.slice().reverse().slice(0, 10).map((log, index) => {
+                  const typeInfo = getInteractionTypeInfo(log.interactionType);
+                  return (
+                    <div key={log.id || index} className="mood-timeline-item">
+                      <span className="mood-time">{dayjs(log.created_at).format('MM/DD HH:mm')}</span>
+                      <span className="mood-type" style={{ background: `${typeInfo.color}20`, color: typeInfo.color }}>
+                        {typeInfo.icon} {typeInfo.label}
+                      </span>
+                      <span className={`mood-change ${log.moodChange > 0 ? 'positive' : log.moodChange < 0 ? 'negative' : ''}`}>
+                        {log.moodChange > 0 ? '+' : ''}{log.moodChange}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
